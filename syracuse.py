@@ -1,354 +1,64 @@
 import streamlit as st
 import random
+import pandas as pd
+import numpy as np
 
-List="""Aatrox
+st.set_page_config(layout="wide")
 
-Ahri
+df_pd=pd.read_csv("data\\lol_champions.csv",sep=";")
+df=df_pd.to_numpy()
 
-Akali
+st.title("Champion random")
 
-Akshan
+pick,param,data=st.tabs(["Tire au hasard","Paramètres","Données"])
+## ------------------------- param
+## --------------- Champ
+champ=param.expander("Exclure des champions")
+param_col_champ=champ.columns(4)
+champ_data=np.array(df[:,0])
 
-Alistar
+champ_select=[param_col_champ[i%4].checkbox(champ_data[i],value=1,key='champ'+str(i)) for i in range(len(df))]
+## --------------- Role
+role=param.expander("Filtrer selon la classe du champion (ex : Mage, assassin, etc...)")
+param_col_role=role.columns(6)
+role_data=np.array(["Mage","Combattant","Assassin","Tank","Tireur","Support"])
 
-Ambessa
+role_select=[param_col_role[i].checkbox(role_data[i],value=1,key='role'+str(i)) for i in range(6)]
 
-Amumu
 
-Anivia
+## --------------- Poste
+poste=param.expander("Filtrer selon le poste du champion (Mage, Combattant, Assassin, Tank, Tireur, Support)")
+param_col_poste=poste.columns(5)
+poste_data=np.array(["Top","Jungle","Mid","Adc","Support"])
 
-Annie
+poste_select=[param_col_poste[i].checkbox(poste_data[i],value=1,key='poste'+str(i)) for i in range(5)]
 
-Aphelios
 
-Ashe
+## --------------- number
 
-Aurelion Sol
+nb=param.number_input("Combien de champions choisir ?",value=1)
 
-Aurora
+## ------------------------- pick
+pick_col=pick.columns([1,1,8])
+start_shuffle=pick_col[0].button("Tirer au hasard")
+show_shuffle=pick_col[1].button("Montrer les choix")
+if start_shuffle:
+    pool=df[np.where(np.isin(df[:,0],champ_data[champ_select]) & np.isin(df[:,1],role_data[role_select]) & np.isin(df[:,-1],poste_data[poste_select]))]
+    np.random.shuffle(pool)
+    if nb > len(pool):
+        st.text("Il n'y a pas assez de champions qui remplissent ces critères, revois les paramètres !")
+    else :
+        for i in range(len(pool[:nb,0])):
+            pick.write(str(i+1)+" : "+str(pool[i,0]))
 
-Azir
+if show_shuffle:
+    pool=df[np.where(np.isin(df[:,0],champ_data[champ_select]) & np.isin(df[:,1],role_data[role_select]) & np.isin(df[:,-1],poste_data[poste_select]))]
+    pick.write(pd.DataFrame(np.sort(pool[:,0]),columns=["Nom"],index=np.arange(1,len(pool[:,0])+1)))
 
-Bard
+## ------------------------- data
+data.write("Les données utilisées pour trier et filtrer les champions sont récupérées a partir de deux sources")
+data.page_link("https://wiki.leagueoflegends.com/en-us/List_of_champions_by_draft_position",label="Les postes sont pris d'ici")
+data.page_link("https://www.kaggle.com/datasets/emirdm/league-of-legends-champions-data?resource=download",label="Les roles sont pris d'ici")
+data.write("A partir de ces données, tout a été recompilé pour donner le tableau de données suivant. Il y a des nuances dans les roles et les postes, votre compréhension des choix a faire est attendue")
+data.write(df_pd)
 
-Bel'Veth
-
-Blitzcrank
-
-Brand
-
-Braum
-
-Briar
-
-Caitlyn
-
-Camille
-
-Cassiopeia
-
-Cho'Gath
-
-Corki
-
-Darius
-
-Diana
-
-Dr. Mundo
-
-Draven
-
-Ekko
-
-Elise
-
-Evelynn
-
-Ezreal
-
-Fiddlesticks
-
-Fiora
-
-Fizz
-
-Galio
-
-Gangplank
-
-Garen
-
-Gnar
-
-Gragas
-
-Graves
-
-Gwen
-
-Hecarim
-
-Heimerdinger
-
-Hwei
-
-Illaoi
-
-Irelia
-
-Ivern
-
-Janna
-
-Jarvan IV
-
-Jax
-
-Jayce
-
-Jhin
-
-Jinx
-
-K'Santé
-
-Kai'Sa
-
-Kalista
-
-Karma
-
-Karthus
-
-Kassadin
-
-Katarina
-
-Kayle
-
-Kayn
-
-Kennen
-
-Kha'Zix
-
-Kindred
-
-Kled
-
-Kog'Maw
-
-LeBlanc
-
-Lee Sin
-
-Leona
-
-Lillia
-
-Lissandra
-
-Locke
-
-Lucian
-
-Lulu
-
-Lux
-
-Maître Yi
-
-Malphite
-
-Malzahar
-
-Maokai
-
-Mel
-
-Milio
-
-Miss Fortune
-
-Mordekaiser
-
-Morgana
-
-Naafiri
-
-Nami
-
-Nasus
-
-Nautilus
-
-Neeko
-
-Nidalee
-
-Nilah
-
-Nocturne
-
-Nunu et Willump
-
-Olaf
-
-Orianna
-
-Ornn
-
-Pantheon
-
-Poppy
-
-Pyke
-
-Qiyana
-
-Quinn
-
-Rakan
-
-Rammus
-
-Rek'Sai
-
-Rell
-
-Renata Glasc
-
-Renekton
-
-Rengar
-
-Riven
-
-Rumble
-
-Ryze
-
-Samira
-
-Sejuani
-
-Senna
-
-Séraphine
-
-Sett
-
-Shaco
-
-Shen
-
-Shyvana
-
-Singed
-
-Sion
-
-Sivir
-
-Skarner
-
-Smolder
-
-Sona
-
-Soraka
-
-Swain
-
-Sylas
-
-Syndra
-
-Tahm Kench
-
-Taliyah
-
-Talon
-
-Taric
-
-Teemo
-
-Thresh
-
-Tristana
-
-Trundle
-
-Tryndamere
-
-Twisted Fate
-
-Twitch
-
-Udyr
-
-Urgot
-
-Varus
-
-Vayne
-
-Veigar
-
-Vel'Koz
-
-Vex
-
-Vi
-
-Viego
-
-Viktor
-
-Vladimir
-
-Volibear
-
-Warwick
-
-Wukong
-
-Xayah
-
-Xerath
-
-Xin Zhao
-
-Yasuo
-
-Yone
-
-Yorick
-
-Yunara
-
-Yuumi
-
-Zaahen
-
-Zac
-
-Zed
-
-Zeri
-
-Ziggs
-
-Zilean
-
-Zoé
-
-Zyra"""
-
-data=List.split("\n\n")
-
-st.text("le champion choisi au hasard est : ")
-
-st.title(data[random.randint(0,len(data)-1)])
