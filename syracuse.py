@@ -48,8 +48,11 @@ if start_shuffle:
     if nb > len(pool):
         st.text("Il n'y a pas assez de champions qui remplissent ces critères, revois les paramètres !")
     else :
-        for i in range(len(pool[:nb,0])):
-            pick.write(str(i+1)+" : "+str(pool[i,0]))
+        if nb==1:
+            pick.write(str(pool[0,0]))
+        else: 
+            for i in range(len(pool[:nb,0])):
+                pick.write(str(i+1)+" : "+str(pool[i,0]))
 
 if show_shuffle:
     pool=df[np.where(np.isin(df[:,0],champ_data[champ_select]) & np.isin(df[:,1],role_data[role_select]) & np.isin(df[:,-1],poste_data[poste_select]))]
