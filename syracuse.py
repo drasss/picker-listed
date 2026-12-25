@@ -35,8 +35,8 @@ poste_select=[param_col_poste[i].checkbox(poste_data[i],value=1,key='poste'+str(
 
 
 ## --------------- number
-
-nb=param.number_input("Combien de champions choisir ?",value=1)
+nb_col,delete=param.columns([1,7])
+nb=nb_col.number_input("Combien de champions choisir ?",value=1)
 
 ## ------------------------- pick
 pick_col=pick.columns([1,1,8])
