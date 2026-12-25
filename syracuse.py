@@ -5,7 +5,7 @@ import numpy as np
 
 st.set_page_config(layout="wide")
 
-df_pd=pd.read_csv("data\\lol_champions.csv",sep=";")
+df_pd=pd.read_csv("data/lol_champions.csv",sep=";")
 df=df_pd.to_numpy()
 
 st.title("Champion random")
